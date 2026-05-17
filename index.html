@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070a" />
+    <title>Kontron WebXR Rod Alignment Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main id="app" aria-label="Kontron AR rod alignment canvas"></main>
+
+    <section class="panel" aria-live="polite">
+      <div>
+        <p class="eyebrow">Kontron AR alignment</p>
+        <h1>Rod axis from two taps</h1>
+      </div>
+
+      <ol class="steps">
+        <li>Start AR and scan near the physical rod.</li>
+        <li>Tap the rod start point, then the rod end point.</li>
+        <li>The component aligns its local hole axis to the rod.</li>
+      </ol>
+
+      <p id="status">Loading ./assets/component.glb ...</p>
+      <p id="readout">Points: 0/2 | Offset: 0 cm</p>
+      <div id="arButtonSlot"></div>
+    </section>
+
+    <nav class="controls" aria-label="Component controls">
+      <button id="resetButton" type="button">Reset points</button>
+      <button id="backButton" type="button" disabled>Move back</button>
+      <button id="forwardButton" type="button" disabled>Move forward</button>
+      <button id="rollButton" type="button" disabled>Rotate 90</button>
+    </nav>
+  </body>
+</html>
