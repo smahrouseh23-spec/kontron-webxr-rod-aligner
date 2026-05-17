@@ -12,6 +12,8 @@ const MIN_AXIS_LENGTH_METERS = 0.03;
 const COMPONENT_HOLE_AXIS_LOCAL = new THREE.Vector3(1, 0, 0).normalize();
 
 const app = document.querySelector("#app");
+const fallbackViewer = document.querySelector("#fallbackViewer");
+const arButtonSlot = document.querySelector("#arButtonSlot");
 const statusEl = document.querySelector("#status");
 const readoutEl = document.querySelector("#readout");
 const resetButton = document.querySelector("#resetButton");
@@ -60,8 +62,10 @@ let hitTestSource = null;
 let hitTestSourceRequested = false;
 let componentOffsetMeters = 0;
 let componentRollRadians = 0;
+let fallbackActive = false;
 
 loadComponentModel();
+setupFallbackPreview();
 setupAR();
 setupControls();
 renderer.setAnimationLoop(render);
@@ -69,7 +73,12 @@ renderer.setAnimationLoop(render);
 window.addEventListener("resize", onWindowResize);
 new ResizeObserver(onWindowResize).observe(app);
 
-function setupAR() {
+async function setupAR() {
+  if (!(await isWebXRARSupported())) {
+    activateFallbackPreview();
+    return;
+  }
+
   const sessionInit = {
     requiredFeatures: ["hit-test"],
     optionalFeatures: ["dom-overlay", "anchors"],
@@ -77,7 +86,7 @@ function setupAR() {
   };
 
   const arButton = ARButton.createButton(renderer, sessionInit);
-  document.querySelector("#arButtonSlot").appendChild(arButton);
+  arButtonSlot.appendChild(arButton);
 
   const controller = renderer.xr.getController(0);
   controller.addEventListener("select", onXRSelect);
@@ -128,7 +137,9 @@ function loadComponentModel() {
     (gltf) => {
       gltf.scene.scale.setScalar(MODEL_SCALE);
       componentRoot.add(gltf.scene);
-      setStatus("Model loaded. Start AR and select two rod points.");
+      if (!fallbackActive) {
+        setStatus("Model loaded. Start AR and select two rod points.");
+      }
     },
     undefined,
     () => {
@@ -136,6 +147,61 @@ function loadComponentModel() {
       setStatus("component.glb could not be loaded. Using a demo placeholder.");
     }
   );
+}
+
+function setupFallbackPreview() {
+  const preview = document.querySelector("#componentPreview");
+
+  preview.addEventListener("load", () => {
+    if (fallbackActive) {
+      setStatus("Mobile AR preview ready. Use the button inside the model panel.");
+    }
+  });
+
+  preview.addEventListener("error", () => {
+    if (fallbackActive) {
+      setStatus("The mobile preview model could not be loaded.");
+    }
+  });
+
+  preview.addEventListener("ar-status", (event) => {
+    if (!fallbackActive) {
+      return;
+    }
+
+    if (event.detail.status === "session-started") {
+      setStatus("Mobile AR preview started.");
+    }
+
+    if (event.detail.status === "failed") {
+      setStatus("Mobile AR preview is available on supported iOS or Android browsers.");
+    }
+  });
+}
+
+async function isWebXRARSupported() {
+  if (!navigator.xr || !navigator.xr.isSessionSupported) {
+    return false;
+  }
+
+  try {
+    return await navigator.xr.isSessionSupported("immersive-ar");
+  } catch {
+    return false;
+  }
+}
+
+function activateFallbackPreview() {
+  fallbackActive = true;
+  fallbackViewer.hidden = false;
+  app.setAttribute("aria-hidden", "true");
+  readoutEl.textContent = "Mode: mobile 3D / AR preview";
+  arButtonSlot.innerHTML = '<p class="compat-message">WebXR hit-test is not available here. Use the model panel AR button for direct placement.</p>';
+  setStatus("Mobile AR preview ready. WebXR rod alignment requires Android/Chrome AR support.");
+  resetButton.disabled = true;
+  backButton.disabled = true;
+  forwardButton.disabled = true;
+  rollButton.disabled = true;
 }
 
 function onXRSelect() {
@@ -344,7 +410,16 @@ function render(timestamp, frame) {
 }
 
 function updateControls() {
+  if (fallbackActive) {
+    resetButton.disabled = true;
+    backButton.disabled = true;
+    forwardButton.disabled = true;
+    rollButton.disabled = true;
+    return;
+  }
+
   const aligned = selectedPoints.length === 2;
+  resetButton.disabled = false;
   backButton.disabled = !aligned;
   forwardButton.disabled = !aligned;
   rollButton.disabled = !aligned;
