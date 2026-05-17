@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#05070a" />
+    <meta name="theme-color" content="#012850" />
     <title>Kontron WebXR Rod Alignment Demo</title>
     <link rel="stylesheet" href="./styles.css" />
     <script type="importmap">
@@ -17,30 +17,83 @@
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <main id="app" aria-label="Kontron AR rod alignment canvas"></main>
+    <div class="brand-pattern" aria-hidden="true"></div>
 
-    <section class="panel" aria-live="polite">
-      <div>
-        <p class="eyebrow">Kontron AR alignment</p>
-        <h1>Rod axis from two taps</h1>
-      </div>
+    <main class="page-shell">
+      <header class="page-header">
+        <div class="brand-lockup">
+          <img src="./assets/studenttechlab-logo.svg" alt="Student Tech Lab ELTE logo" />
+          <div>
+            <p class="eyebrow">Student Tech Lab ELTE</p>
+            <p class="brand-subtitle">WebXR AR alignment</p>
+          </div>
+        </div>
 
-      <ol class="steps">
-        <li>Start AR and scan near the physical rod.</li>
-        <li>Tap the rod start point, then the rod end point.</li>
-        <li>The component aligns its local hole axis to the rod.</li>
-      </ol>
+        <div class="title-block">
+          <h1>Kontron Rod Alignment Demo</h1>
+          <p>Two selected real-world points define the rod axis for precise virtual component placement.</p>
+        </div>
 
-      <p id="status">Loading ./assets/component.glb ...</p>
-      <p id="readout">Points: 0/2 | Offset: 0 cm</p>
-      <div id="arButtonSlot"></div>
-    </section>
+        <p id="status" class="model-status" role="status">Loading ./assets/component.glb ...</p>
+      </header>
 
-    <nav class="controls" aria-label="Component controls">
-      <button id="resetButton" type="button">Reset points</button>
-      <button id="backButton" type="button" disabled>Move back</button>
-      <button id="forwardButton" type="button" disabled>Move forward</button>
-      <button id="rollButton" type="button" disabled>Rotate 90</button>
-    </nav>
+      <section class="showcase-layout" aria-label="Kontron AR rod alignment prototype">
+        <div class="viewer-panel">
+          <div id="app" aria-label="Three.js WebXR alignment canvas"></div>
+        </div>
+
+        <aside class="detail-stack" aria-label="Instructions and component controls">
+          <section class="info-panel">
+            <h2>Alignment</h2>
+            <p class="panel-copy">
+              Select two detected surface points along the physical rod. The component starts at point one and rotates its local hole axis onto the selected rod direction.
+            </p>
+            <p id="readout" class="readout">Points: 0/2 | Offset: 0 cm</p>
+            <div id="arButtonSlot"></div>
+          </section>
+
+          <section class="info-panel">
+            <h2>Instructions</h2>
+            <ol class="instruction-list">
+              <li>Open this page on an AR-capable mobile device.</li>
+              <li>Start AR and scan the surface near the rod.</li>
+              <li>Tap the rod start point, then tap the rod end point.</li>
+              <li>Use the movement and rotation controls for fine tuning.</li>
+            </ol>
+          </section>
+
+          <section class="info-panel">
+            <h2>Controls</h2>
+            <nav class="controls" aria-label="Component controls">
+              <button id="resetButton" type="button">Reset points</button>
+              <button id="backButton" type="button" disabled>Move back</button>
+              <button id="forwardButton" type="button" disabled>Move forward</button>
+              <button id="rollButton" type="button" disabled>Rotate 90</button>
+            </nav>
+          </section>
+
+          <section class="info-panel">
+            <h2>Workflow</h2>
+            <p class="workflow-line">
+              <span>Surface hit test</span>
+              <span aria-hidden="true">&rarr;</span>
+              <span>Rod axis</span>
+              <span aria-hidden="true">&rarr;</span>
+              <span>GLB alignment</span>
+            </p>
+          </section>
+
+          <section class="info-panel qr-panel">
+            <div>
+              <h2>QR Code</h2>
+              <p>Place the mobile access code here for the competition demo.</p>
+            </div>
+            <div class="qr-placeholder" aria-label="QR code placeholder">
+              <span>QR</span>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </main>
   </body>
 </html>
